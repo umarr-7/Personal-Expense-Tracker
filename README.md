@@ -159,7 +159,7 @@ Possible improvements for future versions include:
 
 ## 👨‍💻 Author
 
-**Mohd Umar**
+**Mohd Umar Farooq Khan**
 
 A personal project created for learning and implementing web development and Python backend concepts.
 
