@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Expense Tracker</title>
+    <style>
+        /* Reset and base styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        header h1 {
+            margin-bottom: 10px;
+        }
+
+        nav {
+            background: #f8f9fa;
+            padding: 20px;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        nav button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s;
+        }
+
+        nav button:hover {
+            background: #0056b3;
+        }
+
+        nav button.active {
+            background: #28a745;
+        }
+
+        main {
+            padding: 20px;
+        }
+
+        section {
+            display: none;
+        }
+
+        section.active {
+            display: block;
+        }
+
+        /* Add Expense Form */
+        form {
+            display: grid;
+            gap: 15px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        label {
+            font-weight: bold;
+            color: #555;
+        }
+
+        input, select, textarea {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+
+        input[type="date"], input[type="number"] {
+            width: 100%;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        button[type="submit"] {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        button[type="submit"]:hover {
+            background: #218838;
+        }
+
+        /* View Expenses Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background: #f8f9fa;
+            font-weight: bold;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        /* Summary */
+        .summary {
+            margin-top: 20px;
+        }
+
+        .category-total {
+            background: #f8f9fa;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            border-left: 4px solid #007bff;
+        }
+
+        .total-amount {
+            font-weight: bold;
+            color: #28a745;
+            font-size: 18px;
+        }
+
+        .overall-total {
+            background: #e9ecef;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 5px;
+            border-left: 4px solid #dc3545;
+            font-size: 20px;
+            font-weight: bold;
+            color: #dc3545;
+        }
+
+        /* No Data Message */
+        .no-data {
+            text-align: center;
+            color: #666;
+            font-style: italic;
+            padding: 40px;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            nav ul {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            table {
+                font-size: 14px;
+            }
+
+            th, td {
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Personal Expense Tracker</h1>
+            <p>Track your expenses easily and efficiently</p>
+        </header>
+
+        <nav>
+            <ul>
+                <li><button id="addBtn" class="active">1. Add Expense</button></li>
+                <li><button id="viewBtn">2. View Expenses</button></li>
+                <li><button id="summaryBtn">3. Summary</button></li>
+                <li><button id="exitBtn">4. Exit (Clear Data)</button></li>
+            </ul>
+        </nav>
+
+        <main>
+            <!-- Add Expense Section -->
+            <section id="addSection" class="active">
+                <h2>Add a New Expense</h2>
+                <form id="expenseForm">
+                    <label for="date">Date (DD-MM-YYYY):</label>
+                    <input type="date" id="date" name="date" required>
+
+                    <label for="category">Category (e.g., Food, Transport):</label>
+                    <input type="text" id="category" name="category" placeholder="Enter category" required>
+
+                    <label for="amount">Amount (₹):</label>
+                    <input type="number" id="amount" name="amount" step="0.01" min="0" placeholder="0.00" required>
+
+                    <label for="description">Description:</label>
+                    <textarea id="description" name="description" placeholder="Enter details"></textarea>
+
+                    <button type="submit">Add Expense</button>
+                </form>
+                <p id="addMessage" style="margin-top: 10px; color: green; display: none;">Expense added successfully!</p>
+            </section>
+
+            <!-- View Expenses Section -->
+            <section id="viewSection">
+                <h2>All Expenses</h2>
+                <div id="expensesTable">
+                    <p class="no-data" id="noExpensesMsg">No expenses recorded yet.</p>
+                    <table id="expensesTbl" style="display: none;">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Category</th>
+                                <th>Amount (₹)</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+                        <tbody id="expensesBody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Summary Section -->
+            <section id="summarySection">
+                <h2>Expense Summary by Category</h2>
+                <div id="summaryContent" class="summary">
+                    <p class="no-data" id="noSummaryMsg">No expenses recorded yet.</p>
+                    <div id="summaryList" style="display: none;"></div>
+                    <div id="totalDisplay" class="overall-total" style="display: none;">
+                        <strong>Total Expenses:</strong> <span id="totalAmount">₹0.00</span>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:5000';  // Your backend URL
+
+        // Initialize date to today
+        document.getElementById('date').value = new Date().toISOString().split('T')[0];
+
+        // Navigation
+        const buttons = document.querySelectorAll('nav button');
+        const sections = document.querySelectorAll('section');
+
+        buttons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Remove active from all
+                buttons.forEach(b => b.classList.remove('active'));
+                sections.forEach(s => s.classList.remove('active'));
+
+                // Add active to clicked
+                btn.classList.add('active');
+
+                // Show corresponding section
+                const sectionId = btn.id.replace('Btn', 'Section');
+                document.getElementById(sectionId).classList.add('active');
+
+                // Load content for view and summary
+                if (btn.id === 'viewBtn') {
+                    displayExpenses();
+                } else if (btn.id === 'summaryBtn') {
+                    displaySummary();
+                }
+            });
+        });
+
+        // Add Expense Form (calls API)
+        document.getElementById('expenseForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const date = document.getElementById('date').value;
+            const category = document.getElementById('category').value.trim();
+            const amount = parseFloat(document.getElementById('amount').value);
+            const description = document.getElementById('description').value.trim();
+
+            if (category && !isNaN(amount)) {
+                try {
+                    const response = await fetch(`${API_BASE}/add`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ date, category, amount, description })
+                    });
+                    const result = await response.json();
+
+                    const msg = document.getElementById('addMessage');
+                    msg.style.display = 'block';
+                    if (result.success) {
+                        msg.style.color = 'green';
+                        msg.textContent = result.message;
+                        document.getElementById('expenseForm').reset();
+                        document.getElementById('date').value = new Date().toISOString().split('T')[0];
+                    } else {
+                        msg.style.color = 'red';
+                        msg.textContent = result.error || result.message;
+                    }
+                    setTimeout(() => { msg.style.display = 'none'; }, 3000);
+                } catch (error) {
+                    const msg = document.getElementById('addMessage');
+                    msg.style.display = 'block';
+                    msg.style.color = 'red';
+                    msg.textContent = 'Error connecting to backend: ' + error.message + '. Make sure the Python server is running on http://localhost:5000.';
+                    setTimeout(() => { msg.style.display = 'none'; }, 5000);
+                }
+            }
+        });
+
+        // Display Expenses (fetches from API)
+        async function displayExpenses() {
+            try {
+                const response = await fetch(`${API_BASE}/expenses`);
+                const expenses = await response.json();
+                const tbody = document.getElementById('expensesBody');
+                const table = document.getElementById('expensesTbl');
+                const noMsg = document.getElementById('noExpensesMsg');
+
+                if (expenses.length === 0) {
+                    noMsg.style.display = 'block';
+                    table.style.display = 'none';
+                    return;
+                }
+
+                noMsg.style.display = 'none';
+                table.style.display = 'table';
+
+                tbody.innerHTML = '';
+                expenses.forEach(exp => {
+                    const row = tbody.insertRow();
+                    row.insertCell(0).textContent = exp.date;
+                    row.insertCell(1).textContent = exp.category;
+                    row.insertCell(2).textContent = `₹${parseFloat(exp.amount).toFixed(2)}`;
+                    row.insertCell(3).textContent = exp.description || '';
+                });
+            } catch (error) {
+                const noMsg = document.getElementById('noExpensesMsg');
+                noMsg.textContent = 'Error fetching expenses: ' + error.message + '. Make sure the backend is running.';
+                noMsg.style.display = 'block';
+                document.getElementById('expensesTbl').style.display = 'none';
+            }
+        }
+
+        // Display Summary (fetches from API, now includes total)
+        async function displaySummary() {
+            try {
+                // Fetch category totals
+                const summaryResponse = await fetch(`${API_BASE}/summary`);
+                const totals = await summaryResponse.json();
+
+                // Fetch overall total
+                const totalResponse = await fetch(`${API_BASE}/total`);
+                const totalData = await totalResponse.json();
+
+                const list = document.getElementById('summaryList');
+                const totalDisplay = document.getElementById('totalDisplay');
+                const totalAmount = document.getElementById('totalAmount');
+                const noMsg = document.getElementById('noSummaryMsg');
+
+                if (Object.keys(totals).length === 0) {
+                    noMsg.style.display = 'block';
+                    list.style.display = 'none';
+                    totalDisplay.style.display = 'none';
+                    return;
+                }
+
+                noMsg.style.display = 'none';
+                list.style.display = 'block';
+                totalDisplay.style.display = 'block';
+
+                // Display category totals
+                list.innerHTML = '';
+                Object.entries(totals).forEach(([cat, total]) => {
+                    const div = document.createElement('div');
+                    div.className = 'category-total';
+                    div.innerHTML = `
+                        <strong>${cat}:</strong> <span class="total-amount">₹${parseFloat(total).toFixed(2)}</span>
+                    `;
+                    list.appendChild(div);
+                });
+
+                // Display overall total
+                totalAmount.textContent = `₹${parseFloat(totalData.total_expenses || 0).toFixed(2)}`;
+            } catch (error) {
+                const noMsg = document.getElementById('noSummaryMsg');
+                noMsg.textContent = 'Error fetching summary: ' + error.message + '. Make sure the backend is running.';
+                noMsg.style.display = 'block';
+                document.getElementById('summaryList').style.display = 'none';
+                document.getElementById('totalDisplay').style.display = 'none';
+            }
+        }
+
+        // Exit Button (calls API to clear CSV)
+        document.getElementById('exitBtn').addEventListener('click', async () => {
+            if (confirm('Are you sure you want to clear all expense data? This cannot be undone.')) {
+                try {
+                    await fetch(`${API_BASE}/clear`, { method: 'POST' });
+                    alert('All data cleared. Goodbye!');
+                    location.reload();
+                } catch (error) {
+                    alert('Error clearing data: ' + error.message + '. Make sure the backend is running.');
+                }
+            }
+        });
+    </script>
+</body>
+</html>
